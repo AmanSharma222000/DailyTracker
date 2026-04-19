@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>30-Day Reset</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">30-Day Reset</p>
+        <h1>Body and Mind Tracker</h1>
+        <p class="hero-copy">
+          One clean day at a time. Track your discipline, meals, training, and recovery
+          with a private dashboard that stays saved on this device.
+        </p>
+      </div>
+      <div class="hero-actions">
+        <button id="resetChallengeButton" class="ghost-button" type="button">Start Fresh</button>
+        <button id="exportButton" class="primary-button" type="button">Export Progress</button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="panel panel-highlight">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Today</p>
+            <h2 id="todayHeading">Day 1 of 30</h2>
+          </div>
+          <span id="completionBadge" class="badge">0% complete</span>
+        </div>
+
+        <div class="stat-row">
+          <article class="stat-card">
+            <span class="stat-label">Current streak</span>
+            <strong id="currentStreak">0 days</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Perfect days</span>
+            <strong id="perfectDays">0</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Challenge progress</span>
+            <strong id="overallProgress">0%</strong>
+          </article>
+        </div>
+
+        <p id="motivationText" class="motivation">
+          Consistency beats intensity. Start with today and let the streak grow.
+        </p>
+
+        <form id="dailyForm" class="daily-form">
+          <div>
+            <p class="section-kicker">Core habits</p>
+            <div id="coreHabits" class="habit-grid"></div>
+          </div>
+
+          <div>
+            <div class="inline-heading">
+              <div>
+                <p class="section-kicker">Supportive habits</p>
+                <h3>Optional, but useful</h3>
+              </div>
+              <button id="openHabitModalButton" class="ghost-button" type="button">Add Habit</button>
+            </div>
+            <div id="optionalHabitToggles" class="toggle-list"></div>
+            <div id="optionalHabits" class="habit-grid optional-grid"></div>
+          </div>
+
+          <label class="notes-field">
+            <span>Notes or reflections</span>
+            <textarea id="dailyNotes" rows="4" placeholder="How did today feel? What made it easier or harder?"></textarea>
+          </label>
+
+          <div id="weeklyPrompt" class="weekly-prompt hidden"></div>
+          <label id="weeklyReflectionField" class="notes-field hidden">
+            <span>Weekly reflection</span>
+            <textarea id="weeklyReflection" rows="3" placeholder="What worked this week? What needs tightening next week?"></textarea>
+          </label>
+
+          <div class="form-actions">
+            <button class="primary-button" type="submit">Save Today</button>
+            <button id="markRestButton" class="ghost-button" type="button">Clear Today</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">30-Day View</p>
+            <h2>Progress Grid</h2>
+          </div>
+        </div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+        <div id="selectedDayDetails" class="day-details empty-state">
+          Select a day to see details and notes.
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Insights</p>
+            <h2>Stats and Trends</h2>
+          </div>
+        </div>
+        <div class="insights-grid">
+          <article class="insight-card">
+            <span>Strongest habit</span>
+            <strong id="strongestHabit">-</strong>
+            <small id="strongestHabitMeta">No data yet</small>
+          </article>
+          <article class="insight-card">
+            <span>Needs attention</span>
+            <strong id="weakestHabit">-</strong>
+            <small id="weakestHabitMeta">No data yet</small>
+          </article>
+          <article class="insight-card">
+            <span>Best streak</span>
+            <strong id="bestStreak">0 days</strong>
+            <small>Across all habits</small>
+          </article>
+          <article class="insight-card">
+            <span>Completed days</span>
+            <strong id="completedDays">0</strong>
+            <small>Days with at least one check-in</small>
+          </article>
+        </div>
+
+        <div class="chart-block">
+          <div class="inline-heading">
+            <h3>Habit consistency</h3>
+            <span class="helper-text">Completion rate over the challenge</span>
+          </div>
+          <div id="habitBars" class="habit-bars"></div>
+        </div>
+
+        <div class="chart-block">
+          <div class="inline-heading">
+            <h3>Recovery suggestions</h3>
+            <span class="helper-text">Supportive nudges based on missed habits</span>
+          </div>
+          <div id="recoveryTips" class="tips-list"></div>
+        </div>
+      </section>
+
+      <section class="panel panel-summary">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Finish Line</p>
+            <h2>End of Challenge Summary</h2>
+          </div>
+        </div>
+        <div id="challengeSummary" class="summary-content">
+          Complete your first day to start building the final summary.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="habitModal" class="habit-modal">
+    <form id="habitModalForm" class="habit-modal-card" method="dialog">
+      <div class="panel-heading">
+        <div>
+          <p class="section-kicker">Custom Habit</p>
+          <h2>Add a New Habit</h2>
+        </div>
+      </div>
+      <label class="notes-field">
+        <span>Habit name</span>
+        <input id="customHabitTitle" class="text-input" type="text" maxlength="40" placeholder="Example: 20 push-ups">
+      </label>
+      <label class="notes-field">
+        <span>Short description</span>
+        <input id="customHabitDescription" class="text-input" type="text" maxlength="90" placeholder="Keep it clear and easy to check daily">
+      </label>
+      <div class="form-actions">
+        <button id="cancelHabitModalButton" class="ghost-button" type="button">Cancel</button>
+        <button class="primary-button" type="submit">Save Habit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="habitCardTemplate">
+    <label class="habit-card">
+      <input type="checkbox">
+      <span class="habit-copy">
+        <strong></strong>
+        <small></small>
+      </span>
+    </label>
+  </template>
+
+  <script src="./app.js"></script>
+</body>
+</html>
