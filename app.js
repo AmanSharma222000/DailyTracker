@@ -86,6 +86,9 @@ const els = {
   weeklyPrompt: document.getElementById("weeklyPrompt"),
   weeklyReflectionField: document.getElementById("weeklyReflectionField"),
   weeklyReflection: document.getElementById("weeklyReflection"),
+  calendarHeading: document.getElementById("calendarHeading"),
+  calendarMeta: document.getElementById("calendarMeta"),
+  calendarWeekdays: document.getElementById("calendarWeekdays"),
   calendarGrid: document.getElementById("calendarGrid"),
   selectedDayDetails: document.getElementById("selectedDayDetails"),
   strongestHabit: document.getElementById("strongestHabit"),
@@ -281,10 +284,35 @@ function renderHeader() {
 }
 
 function renderCalendar() {
+  const startDate = getChallengeStartDate();
+  const calendarDays = buildCalendarDays(startDate);
+  const weekdayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+  els.calendarHeading.textContent = formatMonthRange(calendarDays);
+  els.calendarMeta.textContent = `Challenge started on ${formatLongDate(startDate)}. Tap any date to see how many items you completed that day.`;
+  els.calendarWeekdays.innerHTML = weekdayLabels.map((label) => `<span>${label}</span>`).join("");
   els.calendarGrid.innerHTML = "";
 
-  appState.days.forEach((day) => {
+  calendarDays.forEach((entry) => {
+    if (!entry.day) {
+      const blankCell = document.createElement("div");
+      blankCell.className = "calendar-day blank";
+      blankCell.setAttribute("aria-hidden", "true");
+      blankCell.innerHTML = `
+        <div class="calendar-day-top">
+          <span class="calendar-day-number"></span>
+        </div>
+      `;
+      els.calendarGrid.appendChild(blankCell);
+      return;
+    }
+
+    const day = entry.day;
     const coreCompleted = coreHabits.filter((habit) => day.habits[habit.id]).length;
+    const enabledOptionalHabits = appState.optionalHabits.filter((habit) => habit.enabled);
+    const optionalCompleted = enabledOptionalHabits.filter((habit) => day.habits[habit.id]).length;
+    const totalCompleted = coreCompleted + optionalCompleted;
+    const totalTracked = coreHabits.length + enabledOptionalHabits.length;
     const hasEntry = hasAnyHabitData(day) || Boolean(day.notes);
     const cell = document.createElement("button");
     cell.type = "button";
@@ -305,8 +333,15 @@ function renderCalendar() {
     }
 
     cell.innerHTML = `
-      <strong>Day ${day.dayNumber}</strong>
-      <small>${coreCompleted}/${coreHabits.length} core habits</small>
+      <div class="calendar-day-top">
+        <span class="calendar-day-number">${entry.date.getDate()}</span>
+        <small>Day ${day.dayNumber}</small>
+      </div>
+      <div class="calendar-day-body">
+        <strong>${formatShortDate(entry.date)}</strong>
+        <span class="calendar-day-status">${totalCompleted}/${totalTracked} items</span>
+        <small>${coreCompleted}/${coreHabits.length} core habits</small>
+      </div>
     `;
 
     cell.addEventListener("click", () => {
@@ -320,6 +355,10 @@ function renderCalendar() {
 
 function renderSelectedDay() {
   const day = getDay(selectedDay);
+  const date = getDateForDay(day.dayNumber);
+  const enabledOptionalHabits = appState.optionalHabits.filter((habit) => habit.enabled);
+  const totalCompleted = [...coreHabits, ...enabledOptionalHabits].filter((habit) => day.habits[habit.id]).length;
+  const totalTracked = coreHabits.length + enabledOptionalHabits.length;
   const allHabits = [...coreHabits, ...appState.optionalHabits.filter((habit) => habit.enabled)];
   const chips = allHabits.map((habit) => {
     const on = Boolean(day.habits[habit.id]);
@@ -330,7 +369,8 @@ function renderSelectedDay() {
   const weekly = day.weeklyReflection ? `<p class="day-note"><strong>Weekly reflection:</strong> ${escapeHtml(day.weeklyReflection)}</p>` : "";
 
   els.selectedDayDetails.innerHTML = `
-    <h3>Day ${day.dayNumber}</h3>
+    <h3>${formatLongDate(date)}</h3>
+    <p><strong>Day ${day.dayNumber}</strong> with ${totalCompleted}/${totalTracked} completed items.</p>
     <p>${isPerfectCoreDay(day) ? "Perfect core day. Keep protecting the basics." : "Progress over perfection. Use the misses as feedback, not identity."}</p>
     <div class="detail-habits">${chips}</div>
     ${notes}
@@ -625,6 +665,9 @@ function loadState() {
     if (!parsed || !Array.isArray(parsed.days) || !Array.isArray(parsed.optionalHabits)) {
       return createInitialState();
     }
+    if (!parsed.startedAt) {
+      parsed.startedAt = new Date().toISOString();
+    }
     return parsed;
   } catch (error) {
     return createInitialState();
@@ -651,4 +694,67 @@ function slugifyHabit(value) {
     .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "")
     .slice(0, 32);
+}
+
+function getChallengeStartDate() {
+  const date = new Date(appState.startedAt);
+  if (Number.isNaN(date.getTime())) {
+    return new Date();
+  }
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
+function getDateForDay(dayNumber) {
+  const date = new Date(getChallengeStartDate());
+  date.setDate(date.getDate() + (dayNumber - 1));
+  return date;
+}
+
+function buildCalendarDays(startDate) {
+  const entries = [];
+  const startWeekday = startDate.getDay();
+
+  for (let index = 0; index < startWeekday; index += 1) {
+    entries.push({ day: null, date: null });
+  }
+
+  appState.days.forEach((day) => {
+    entries.push({
+      day,
+      date: getDateForDay(day.dayNumber)
+    });
+  });
+
+  return entries;
+}
+
+function formatLongDate(date) {
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric"
+  }).format(date);
+}
+
+function formatShortDate(date) {
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric"
+  }).format(date);
+}
+
+function formatMonthRange(calendarDays) {
+  const activeDates = calendarDays.filter((entry) => entry.date).map((entry) => entry.date);
+  if (!activeDates.length) {
+    return "Progress Calendar";
+  }
+
+  const first = activeDates[0];
+  const last = activeDates[activeDates.length - 1];
+  const firstLabel = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(first);
+  const lastLabel = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(last);
+
+  return firstLabel === lastLabel ? firstLabel : `${firstLabel} - ${lastLabel}`;
 }

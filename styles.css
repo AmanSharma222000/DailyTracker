@@ -344,20 +344,73 @@ textarea {
 
 .calendar-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 12px;
   margin-top: 18px;
+}
+
+.calendar-meta {
+  margin-top: 16px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.calendar-weekdays span {
+  text-align: center;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
 }
 
 .calendar-day {
   border: 1px solid var(--line);
   border-radius: 18px;
-  min-height: 88px;
+  min-height: 110px;
   padding: 12px;
   background: var(--panel-strong);
   cursor: pointer;
   display: grid;
   align-content: space-between;
+  text-align: left;
+}
+
+.calendar-day.blank {
+  cursor: default;
+  background: rgba(255, 255, 255, 0.35);
+  border-style: dashed;
+}
+
+.calendar-day-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.calendar-day-number {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  align-items: center;
+  justify-content: center;
+  background: rgba(29, 107, 82, 0.1);
+  font-family: "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+  font-size: 1rem;
+}
+
+.calendar-day-body {
+  display: grid;
+  gap: 6px;
 }
 
 .calendar-day strong {
@@ -365,8 +418,19 @@ textarea {
   font-size: 1.1rem;
 }
 
-.calendar-day small {
+.calendar-day small,
+.calendar-day span {
   color: var(--muted);
+}
+
+.calendar-day-status {
+  font-weight: 700;
+  color: var(--green);
+  font-size: 0.9rem;
+}
+
+.calendar-day.blank .calendar-day-number {
+  background: rgba(31, 36, 33, 0.06);
 }
 
 .calendar-day.today {
@@ -549,6 +613,10 @@ textarea {
   }
 
   .calendar-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .calendar-weekdays {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
